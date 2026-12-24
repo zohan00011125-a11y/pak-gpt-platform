@@ -1,0 +1,40 @@
+name: Build Flutter APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "pak-gpt-flutter/**"
+      - ".github/workflows/flutter-apk.yml"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Install dependencies
+        working-directory: pak-gpt-flutter
+        run: flutter pub get
+      - name: Analyze
+        working-directory: pak-gpt-flutter
+        run: flutter analyze --no-fatal-infos
+      - name: Test
+        working-directory: pak-gpt-flutter
+        run: flutter test
+      - name: Build debug APK
+        working-directory: pak-gpt-flutter
+        run: flutter build apk --debug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pak-gpt-flutter-apk
+          path: pak-gpt-flutter/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
